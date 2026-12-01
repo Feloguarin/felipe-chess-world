@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Life is a Game — Felipe's 3D Chess World</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene-canvas"></canvas>
+
+      <!-- Loading Overlay -->
+      <div id="loading-screen">
+        <div class="loader-card">
+          <div class="loader-badge">LIFE IS A GAME</div>
+          <h1>Loading Felipe's 3D World</h1>
+          <p>Sculpting the melting chessboard, unicorn knights &amp; host...</p>
+          <div class="progress-track">
+            <div id="progress-bar"></div>
+          </div>
+          <span id="progress-label">0%</span>
+        </div>
+      </div>
+
+      <!-- Top Bar -->
+      <header class="hud-top">
+        <div class="brand-pill">
+          <span class="brand-dot"></span>
+          <div>
+            <div class="brand-title">LIFE IS A GAME</div>
+            <div class="brand-sub">Hosted by 3D Felipe</div>
+          </div>
+        </div>
+
+        <div class="turn-pill" id="turn-pill">
+          <span class="turn-swatch indigo" id="turn-swatch"></span>
+          <span id="turn-text">Your Move (Indigo)</span>
+        </div>
+
+        <div class="controls-cluster">
+          <div class="segmented" title="Felipe's AI Difficulty">
+            <button class="seg-btn" data-diff="1">Chill</button>
+            <button class="seg-btn active" data-diff="2">Sharp</button>
+            <button class="seg-btn" data-diff="3">Master</button>
+          </div>
+
+          <button id="btn-cam" class="hud-btn" title="Cycle Camera Angles">
+            Camera: Hero
+          </button>
+          <button id="btn-hint" class="hud-btn accent" title="Ask Felipe for a Move Hint">
+            Ask Felipe
+          </button>
+          <button id="btn-undo" class="hud-btn" title="Undo Last Turn">
+            Undo
+          </button>
+          <button id="btn-sound" class="hud-btn" title="Toggle Sound FX">
+            Sound: On
+          </button>
+          <button id="btn-reset" class="hud-btn pink" title="Restart Match">
+            New Game
+          </button>
+        </div>
+      </header>
+
+      <!-- Felipe Host Speech Bubble (top-center-right floating card) -->
+      <aside class="host-bubble" id="host-bubble">
+        <div class="host-tag">
+          <span class="host-pulse"></span>
+          FELIPE THE HOST
+        </div>
+        <p id="host-line">
+          "Welcome to my melting chessboard! Drag to orbit, click any Indigo piece to play. Let's see what you've got."
+        </p>
+      </aside>
+
+      <!-- Side Captures & Move History Drawer -->
+      <aside class="hud-side">
+        <div class="panel-card">
+          <div class="panel-label">Captured by You</div>
+          <div class="capture-tray" id="cap-white"></div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-label">Captured by Felipe</div>
+          <div class="capture-tray" id="cap-indigo"></div>
+        </div>
+        <div class="panel-card history-card">
+          <div class="panel-label">Move Log</div>
+          <div class="move-list" id="move-list"></div>
+        </div>
+      </aside>
+
+      <!-- Bottom Quick Controls Legend -->
+      <footer class="hud-bottom">
+        <div class="legend-pill">
+          <span><strong>Click</strong> piece &amp; glowing square to move</span>
+          <span class="sep">|</span>
+          <span><strong>Drag</strong> to orbit 360°</span>
+          <span class="sep">|</span>
+          <span><strong>Scroll</strong> to zoom</span>
+          <span class="sep">|</span>
+          <span><strong>Space</strong> to greet Felipe</span>
+        </div>
+      </footer>
+
+      <!-- Pawn Promotion Modal -->
+      <div id="promo-modal" class="modal hidden">
+        <div class="modal-card">
+          <div class="loader-badge">PAWN PROMOTION</div>
+          <h2>Choose Your Piece</h2>
+          <div class="promo-grid">
+            <button class="promo-btn" data-piece="q">♕ Queen</button>
+            <button class="promo-btn" data-piece="r">♖ Rook</button>
+            <button class="promo-btn" data-piece="b">♗ Bishop</button>
+            <button class="promo-btn" data-piece="n">♘ Unicorn</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Modal -->
+      <div id="gameover-modal" class="modal hidden">
+        <div class="modal-card">
+          <div class="loader-badge" id="gameover-badge">MATCH COMPLETE</div>
+          <h2 id="gameover-title">Checkmate!</h2>
+          <p id="gameover-quote">"What a match!"</p>
+          <button id="btn-play-again" class="hud-btn pink large">Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
