@@ -2,6 +2,14 @@
 
 An interactive Three.js 3D chess game hosted by a custom-sculpted 3D cartoon character based on Felipe Guarin's portfolio illustration (`Life is a Game`), complete with a melting cyan-to-magenta chessboard island and a full 32-piece designer chess set.
 
+![Hero View](docs/screenshots/hero.png)
+
+## Screenshots
+
+| Felipe the Host | Melting Board & Designer Pieces |
+| :---: | :---: |
+| ![Felipe the Host Close-Up](docs/screenshots/felipe-host.png) | ![Melting Chessboard Close-Up](docs/screenshots/melting-board.png) |
+
 ## Features
 
 - **3D Host (Felipe)**: Breathes, blinks naturally, tracks your hovered squares and moves with his gaze, wiggles his mustache while speaking, and reacts dynamically to captures, checks, Unicorn-Knight leaps, and checkmate.
