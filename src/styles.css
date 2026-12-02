@@ -474,3 +474,12 @@ body,
     bottom: 14px;
   }
 }
+
+/* Photo mode (?photo=1): just the 3D scene, for screenshots */
+.photo-mode #loading-screen,
+.photo-mode .hud-top,
+.photo-mode .hud-side,
+.photo-mode .hud-bottom,
+.photo-mode .host-bubble {
+  display: none !important;
+}

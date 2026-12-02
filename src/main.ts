@@ -10,10 +10,15 @@ import { Chess, Move, PieceSymbol, Square } from 'chess.js';
 import { SoundFX } from './audio';
 import { chooseBestMove } from './chessAi';
 import { FelipeHostAnimator } from './hostAnimator';
+import { applyHostLook } from './hostLook';
+import { setupStudioRig } from './lighting';
 import { VFXManager } from './vfx';
 
 const TILE_SIZE = 1.05;
 const BOARD_HALF = 4.2;
+// Bust placement on the pedestal (mirrors HOST_WORLD / HOST_SCALE in tools/blender/build_felipe.py)
+const HOST_Y = 2.0;
+const HOST_SCALE = 0.86;
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
 
 const PIECE_UNICODE: Record<'w' | 'b', Record<PieceSymbol, string>> = {
@@ -82,9 +87,9 @@ interface CameraPreset {
 }
 
 const CAMERA_PRESETS: CameraPreset[] = [
-  { name: 'Hero', pos: new THREE.Vector3(-4.6, 8.2, 13.8), target: new THREE.Vector3(0.0, 0.9, -0.4) },
+  { name: 'Hero', pos: new THREE.Vector3(-4.9, 8.4, 15.2), target: new THREE.Vector3(0.0, 1.5, -0.8) },
   { name: 'Tactical', pos: new THREE.Vector3(0.0, 12.6, 8.8), target: new THREE.Vector3(0.0, 0.2, 0.0) },
-  { name: 'Felipe', pos: new THREE.Vector3(0.0, 3.3, 4.2), target: new THREE.Vector3(0.0, 2.7, -5.65) },
+  { name: 'Felipe', pos: new THREE.Vector3(-1.6, 4.9, 5.4), target: new THREE.Vector3(0.0, 3.25, -5.65) },
   { name: 'Low Melt', pos: new THREE.Vector3(-6.8, 3.4, 9.6), target: new THREE.Vector3(0.2, 0.7, 0.4) },
 ];
 
@@ -161,20 +166,24 @@ class FelipeChessGame {
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
 
     this.scene = new THREE.Scene();
 
     this.camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 180);
-    this.camera.position.copy(CAMERA_PRESETS[0].pos);
+    // ?cam=Felipe (or Tactical, Low Melt) opens on that camera preset; ?photo=1 hides the UI
+    const query = new URLSearchParams(window.location.search);
+    if (query.get('photo')) document.body.classList.add('photo-mode');
+    const camParam = query.get('cam');
+    const startIdx = Math.max(0, CAMERA_PRESETS.findIndex((p) => p.name.toLowerCase() === camParam?.toLowerCase()));
+    this.camPresetIdx = startIdx;
+    this.camera.position.copy(CAMERA_PRESETS[startIdx].pos);
 
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
-    this.controls.target.copy(CAMERA_PRESETS[0].target);
+    this.controls.target.copy(CAMERA_PRESETS[startIdx].target);
+    const camBtn = document.getElementById('btn-cam');
+    if (camBtn) camBtn.textContent = `Camera: ${CAMERA_PRESETS[startIdx].name}`;
     this.controls.minDistance = 4.5;
     this.controls.maxDistance = 30;
     this.controls.maxPolarAngle = Math.PI * 0.56;
@@ -270,38 +279,7 @@ class FelipeChessGame {
   }
 
   private setupLighting(): void {
-    const hemi = new THREE.HemisphereLight(0xbbeeff, 0x513aa6, 1.05);
-    this.scene.add(hemi);
-
-    // Warm key light from right (matches Blender studio split!)
-    const key = new THREE.DirectionalLight(0xfff2fa, 2.3);
-    key.position.set(8.5, 11.5, 7.5);
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.near = 1;
-    key.shadow.camera.far = 36;
-    const d = 10;
-    key.shadow.camera.left = -d;
-    key.shadow.camera.right = d;
-    key.shadow.camera.top = d;
-    key.shadow.camera.bottom = -d;
-    key.shadow.bias = -0.0005;
-    this.scene.add(key);
-
-    // Signature electric cyan rim light from left
-    const rimCyan = new THREE.DirectionalLight(0x16f5ff, 1.8);
-    rimCyan.position.set(-9.5, 5.5, -3.5);
-    this.scene.add(rimCyan);
-
-    // Soft lavender fill from front-left
-    const fill = new THREE.DirectionalLight(0x9b80ff, 0.85);
-    fill.position.set(-5.0, 3.0, 10.0);
-    this.scene.add(fill);
-
-    // Subtle host face catchlight so Felipe's glossy eyes sparkle
-    const hostFaceLight = new THREE.PointLight(0xffffff, 8.0, 12.0, 1.4);
-    hostFaceLight.position.set(1.2, 4.4, -2.5);
-    this.scene.add(hostFaceLight);
+    setupStudioRig(this.renderer, this.scene, { target: new THREE.Vector3(0, 0.5, -1.2) });
   }
 
   private async loadAssets(): Promise<void> {
@@ -364,17 +342,12 @@ class FelipeChessGame {
 
     // 2. Add 3D Host Felipe on his teal pedestal behind Rank 8
     const hostScene = hostGltf.scene;
-    hostScene.position.set(0, 1.30, -5.65);
-    hostScene.scale.setScalar(1.15);
-    hostScene.traverse((child) => {
-      if ((child as THREE.Mesh).isMesh) {
-        child.castShadow = true;
-        child.receiveShadow = true;
-      }
-    });
+    hostScene.position.set(0, HOST_Y, -5.65);
+    hostScene.scale.setScalar(HOST_SCALE);
+    applyHostLook(hostScene);
     this.scene.add(hostScene);
     this.host = new FelipeHostAnimator(hostScene, this.sfx);
-    this.host.setBaseY(1.30);
+    this.host.setBaseY(HOST_Y);
 
     // 3. Register all 12 Chess Piece Prototypes
     piecesGltf.scene.traverse((child) => {

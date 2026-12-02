@@ -11,8 +11,6 @@ interface PartRefs {
   browR: THREE.Object3D | null;
   eyeL: THREE.Object3D | null;
   eyeR: THREE.Object3D | null;
-  pupilL: THREE.Object3D | null;
-  pupilR: THREE.Object3D | null;
   mustache: THREE.Object3D | null;
   lipU: THREE.Object3D | null;
   lipL: THREE.Object3D | null;
@@ -63,10 +61,9 @@ export class FelipeHostAnimator {
 
     const browL = find('Eyebrow_L');
     const browR = find('Eyebrow_R');
-    const eyeL = find('Eye_White_L');
-    const eyeR = find('Eye_White_R');
-    const pupilL = find('Pupil_L');
-    const pupilR = find('Pupil_R');
+    // Eye_L / Eye_R are pivots holding the white, pupil, rim and lashes, so a blink squashes them together
+    const eyeL = find('Eye_L');
+    const eyeR = find('Eye_R');
     const mustache = find('Mustache_Main');
     const lipU = find('Lip_Upper');
     const lipL = find('Lip_Lower');
@@ -86,8 +83,6 @@ export class FelipeHostAnimator {
       browR,
       eyeL,
       eyeR,
-      pupilL,
-      pupilR,
       mustache,
       lipU,
       lipL,
@@ -255,8 +250,6 @@ export class FelipeHostAnimator {
     }
     if (p.eyeL) p.eyeL.scale.y = this.baseEyeLScaleY * blinkSquash;
     if (p.eyeR) p.eyeR.scale.y = this.baseEyeRScaleY * blinkSquash;
-    if (p.pupilL) p.pupilL.scale.y = blinkSquash;
-    if (p.pupilR) p.pupilR.scale.y = blinkSquash;
 
     // 6. Mustache wiggle & talking mouth animation
     if (this.talkTimer > 0) {
