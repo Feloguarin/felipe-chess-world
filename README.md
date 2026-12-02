@@ -31,6 +31,14 @@ Open `/studio.html` on the dev server to compare the model side by side with the
 
 In the game, `?cam=Felipe` starts on the close-up camera and `?photo=1` hides the UI for screenshots. Each game deals the player White or Indigo at random (White moves first); `?side=white` or `?side=indigo` fixes it.
 
+## Printing the set
+
+`print/` holds print-ready STL files of the six piece shapes and the melting board, in millimetres, with notes in [print/README.md](print/README.md). Rebuild them with:
+
+```bash
+blender --background --python tools/blender/export_print.py
+```
+
 ## Run Locally
 
 ```bash

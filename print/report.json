@@ -1,0 +1,506 @@
+{
+  "scale_mm_per_unit": 47.619,
+  "pieces": {
+    "pawn": {
+      "print_count": 16,
+      "one_piece": {
+        "size_mm": [
+          29.5,
+          29.5,
+          52.6
+        ],
+        "z_min_mm": 0.0,
+        "volume_cm3": 11.36,
+        "triangles": 17892,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 1,
+        "area_thinner_than_1.5mm_pct": 0.0
+      },
+      "weight_pocket_mm": {
+        "diameter": 19.0,
+        "depth": 6.0,
+        "min_wall": 4.3,
+        "material_above": 6.1
+      },
+      "shells_fused": 4,
+      "trim_shells": 3,
+      "white_and_indigo_split_alike": true,
+      "changes_for_printing": [],
+      "body": {
+        "size_mm": [
+          29.5,
+          29.5,
+          50.0
+        ],
+        "z_min_mm": 0.0,
+        "volume_cm3": 10.97,
+        "triangles": 15674,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 1
+      },
+      "trim": {
+        "size_mm": [
+          28.7,
+          28.7,
+          47.2
+        ],
+        "z_min_mm": 5.44,
+        "volume_cm3": 0.39,
+        "triangles": 5274,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 3,
+        "expected_volume_cm3": 0.39
+      }
+    },
+    "rook": {
+      "print_count": 4,
+      "one_piece": {
+        "size_mm": [
+          33.3,
+          33.3,
+          59.1
+        ],
+        "z_min_mm": 0.0,
+        "volume_cm3": 21.87,
+        "triangles": 17202,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 1,
+        "area_thinner_than_1.5mm_pct": 0.0
+      },
+      "weight_pocket_mm": {
+        "diameter": 22.0,
+        "depth": 7.0,
+        "min_wall": 4.6,
+        "material_above": 13.5
+      },
+      "shells_fused": 7,
+      "trim_shells": 4,
+      "white_and_indigo_split_alike": true,
+      "changes_for_printing": [],
+      "body": {
+        "size_mm": [
+          33.3,
+          33.3,
+          59.1
+        ],
+        "z_min_mm": 0.0,
+        "volume_cm3": 20.83,
+        "triangles": 14854,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 1
+      },
+      "trim": {
+        "size_mm": [
+          32.8,
+          32.8,
+          52.3
+        ],
+        "z_min_mm": 6.78,
+        "volume_cm3": 1.04,
+        "triangles": 4548,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 4,
+        "expected_volume_cm3": 1.04
+      }
+    },
+    "knight": {
+      "print_count": 4,
+      "one_piece": {
+        "size_mm": [
+          33.3,
+          40.4,
+          69.3
+        ],
+        "z_min_mm": 0.0,
+        "volume_cm3": 21.71,
+        "triangles": 31526,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 1,
+        "area_thinner_than_1.5mm_pct": 0.32,
+        "thin_area_z_range_mm": [
+          56.0,
+          68.4
+        ]
+      },
+      "weight_pocket_mm": {
+        "diameter": 22.0,
+        "depth": 7.0,
+        "min_wall": 4.6,
+        "material_above": 4.9
+      },
+      "shells_fused": 16,
+      "trim_shells": 0,
+      "white_and_indigo_split_alike": true,
+      "changes_for_printing": []
+    },
+    "bishop": {
+      "print_count": 4,
+      "one_piece": {
+        "size_mm": [
+          31.4,
+          31.4,
+          77.2
+        ],
+        "z_min_mm": 0.0,
+        "volume_cm3": 16.79,
+        "triangles": 20702,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 1,
+        "area_thinner_than_1.5mm_pct": 0.0
+      },
+      "weight_pocket_mm": {
+        "diameter": 20.0,
+        "depth": 7.0,
+        "min_wall": 4.0,
+        "material_above": 18.8
+      },
+      "shells_fused": 7,
+      "trim_shells": 6,
+      "white_and_indigo_split_alike": true,
+      "changes_for_printing": [
+        "ring at z=36 mm tightened by 12% to grip the body"
+      ],
+      "body": {
+        "size_mm": [
+          31.4,
+          31.4,
+          74.3
+        ],
+        "z_min_mm": 0.0,
+        "volume_cm3": 16.08,
+        "triangles": 15678,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 1
+      },
+      "trim": {
+        "size_mm": [
+          27.2,
+          27.2,
+          69.9
+        ],
+        "z_min_mm": 7.38,
+        "volume_cm3": 0.71,
+        "triangles": 11520,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 6,
+        "expected_volume_cm3": 0.71
+      }
+    },
+    "queen": {
+      "print_count": 2,
+      "one_piece": {
+        "size_mm": [
+          33.3,
+          33.3,
+          86.7
+        ],
+        "z_min_mm": 0.0,
+        "volume_cm3": 27.8,
+        "triangles": 27362,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 1,
+        "area_thinner_than_1.5mm_pct": 0.58,
+        "thin_area_z_range_mm": [
+          74.3,
+          77.1
+        ]
+      },
+      "weight_pocket_mm": {
+        "diameter": 22.0,
+        "depth": 7.0,
+        "min_wall": 4.1,
+        "material_above": 11.5
+      },
+      "shells_fused": 9,
+      "trim_shells": 8,
+      "white_and_indigo_split_alike": true,
+      "changes_for_printing": [
+        "hidden 6.3 mm stem added under the hovering part at z=78 mm"
+      ],
+      "body": {
+        "size_mm": [
+          33.3,
+          33.3,
+          77.1
+        ],
+        "z_min_mm": 0.0,
+        "volume_cm3": 25.88,
+        "triangles": 15674,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 1
+      },
+      "trim": {
+        "size_mm": [
+          30.2,
+          30.2,
+          79.5
+        ],
+        "z_min_mm": 7.14,
+        "volume_cm3": 1.92,
+        "triangles": 17336,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 8,
+        "expected_volume_cm3": 1.92
+      }
+    },
+    "king": {
+      "print_count": 2,
+      "one_piece": {
+        "size_mm": [
+          37.1,
+          37.1,
+          92.9
+        ],
+        "z_min_mm": 0.0,
+        "volume_cm3": 51.49,
+        "triangles": 25246,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 1,
+        "area_thinner_than_1.5mm_pct": 0.04,
+        "thin_area_z_range_mm": [
+          69.0,
+          69.0
+        ]
+      },
+      "weight_pocket_mm": {
+        "diameter": 25.0,
+        "depth": 8.0,
+        "min_wall": 4.9,
+        "material_above": 37.8
+      },
+      "shells_fused": 12,
+      "trim_shells": 7,
+      "white_and_indigo_split_alike": true,
+      "changes_for_printing": [
+        "ring at z=49 mm tightened by 7% to grip the body",
+        "hidden 5.6 mm stem added under the hovering part at z=73 mm"
+      ],
+      "body": {
+        "size_mm": [
+          37.1,
+          37.1,
+          79.5
+        ],
+        "z_min_mm": 0.0,
+        "volume_cm3": 48.79,
+        "triangles": 15508,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 1
+      },
+      "trim": {
+        "size_mm": [
+          36.0,
+          36.0,
+          82.8
+        ],
+        "z_min_mm": 10.12,
+        "volume_cm3": 2.69,
+        "triangles": 14314,
+        "open_edges": 0,
+        "non_manifold_edges": 0,
+        "separate_solids": 5,
+        "expected_volume_cm3": 2.7
+      }
+    }
+  },
+  "board": {
+    "tile_colours": {
+      "a1": "#9F92E0",
+      "b1": "#9FEDFB",
+      "c1": "#9099E3",
+      "d1": "#8EF0FC",
+      "e1": "#809EE6",
+      "f1": "#82F2FD",
+      "g1": "#78A2E7",
+      "h1": "#7CF3FD",
+      "a2": "#B8E7F9",
+      "b2": "#A98CDD",
+      "c2": "#ABEAFA",
+      "d2": "#9C93E0",
+      "e2": "#9BEEFB",
+      "f2": "#8C9AE4",
+      "g2": "#8BF1FC",
+      "h2": "#7E9FE6",
+      "a3": "#BF7ED8",
+      "b3": "#C2E4F8",
+      "c3": "#B387DB",
+      "d3": "#B5E8F9",
+      "e3": "#A68EDE",
+      "f3": "#A8EBFA",
+      "g3": "#9895E1",
+      "h3": "#98EFFB",
+      "a4": "#D6DEF6",
+      "b4": "#C778D5",
+      "c4": "#CBE2F7",
+      "d4": "#BC80D8",
+      "e4": "#BFE5F8",
+      "f4": "#B088DC",
+      "g4": "#B2E9F9",
+      "h4": "#A48FDF",
+      "a5": "#D866CF",
+      "b5": "#DEDBF5",
+      "c5": "#CF70D3",
+      "d5": "#D4DFF6",
+      "e5": "#C57AD6",
+      "f5": "#C9E2F7",
+      "g5": "#BA82D9",
+      "h5": "#BDE6F8",
+      "a6": "#EFD5F3",
+      "b6": "#E05DCC",
+      "c6": "#E6D8F4",
+      "d6": "#D669D0",
+      "e6": "#DCDCF5",
+      "f6": "#CD72D3",
+      "g6": "#D1E0F6",
+      "h6": "#C27CD7",
+      "a7": "#EE47C7",
+      "b7": "#F6D2F2",
+      "c7": "#E753CA",
+      "d7": "#EDD5F3",
+      "e7": "#DE60CD",
+      "f7": "#E4D9F4",
+      "g7": "#D46BD1",
+      "h7": "#DADDF5",
+      "a8": "#FDCEF1",
+      "b8": "#F041C5",
+      "c8": "#FBD0F1",
+      "d8": "#EC49C7",
+      "e8": "#F5D2F2",
+      "f8": "#E556CA",
+      "g8": "#EBD6F3",
+      "h8": "#DC62CE"
+    },
+    "a1_is": "dark",
+    "skirt_colours": {
+      "left (a-file side)": "#E08BCF",
+      "right (h-file side)": "#B5C0E1",
+      "near (rank 1 side)": "#66EBF3",
+      "far (rank 8 side)": "#FD3ABF"
+    },
+    "board_top_quadrant": {
+      "size_mm": [
+        199.6,
+        199.6,
+        10.6
+      ],
+      "z_min_mm": -10.6,
+      "volume_cm3": 405.02,
+      "triangles": 1760,
+      "open_edges": 0,
+      "non_manifold_edges": 0,
+      "separate_solids": 1,
+      "print_count": 4
+    },
+    "board_skirt_far_right": {
+      "size_mm": [
+        207.5,
+        207.5,
+        59.8
+      ],
+      "z_min_mm": -59.83,
+      "volume_cm3": 45.8,
+      "triangles": 18754,
+      "open_edges": 0,
+      "non_manifold_edges": 0,
+      "separate_solids": 1,
+      "area_thinner_than_1.5mm_pct": 0.0,
+      "thin_area_z_range_mm": [
+        -18.0,
+        -0.2
+      ],
+      "print_count": 1
+    },
+    "board_skirt_far_left": {
+      "size_mm": [
+        206.6,
+        207.5,
+        28.5
+      ],
+      "z_min_mm": -28.49,
+      "volume_cm3": 16.63,
+      "triangles": 18074,
+      "open_edges": 0,
+      "non_manifold_edges": 0,
+      "separate_solids": 1,
+      "area_thinner_than_1.5mm_pct": 0.01,
+      "thin_area_z_range_mm": [
+        -8.4,
+        -0.7
+      ],
+      "print_count": 1
+    },
+    "board_skirt_near_left": {
+      "size_mm": [
+        206.5,
+        207.5,
+        24.2
+      ],
+      "z_min_mm": -24.24,
+      "volume_cm3": 16.4,
+      "triangles": 18076,
+      "open_edges": 0,
+      "non_manifold_edges": 0,
+      "separate_solids": 1,
+      "area_thinner_than_1.5mm_pct": 0.08,
+      "thin_area_z_range_mm": [
+        -5.3,
+        -0.6
+      ],
+      "print_count": 1
+    },
+    "board_skirt_near_right": {
+      "size_mm": [
+        207.5,
+        207.5,
+        50.5
+      ],
+      "z_min_mm": -50.5,
+      "volume_cm3": 34.37,
+      "triangles": 18624,
+      "open_edges": 0,
+      "non_manifold_edges": 0,
+      "separate_solids": 1,
+      "area_thinner_than_1.5mm_pct": 0.16,
+      "thin_area_z_range_mm": [
+        -19.4,
+        -1.8
+      ],
+      "print_count": 1
+    },
+    "board_foot": {
+      "size_mm": [
+        40.0,
+        40.0,
+        55.0
+      ],
+      "z_min_mm": 0.0,
+      "volume_cm3": 59.22,
+      "triangles": 380,
+      "open_edges": 0,
+      "non_manifold_edges": 0,
+      "separate_solids": 1,
+      "print_count": 4
+    }
+  },
+  "colours": {
+    "Chess_White_Body": "#F9F8FE",
+    "Chess_Indigo_Body": "#594BA2",
+    "Chess_Pink_Trim": "#FA69C5",
+    "Chess_Teal_Trim": "#45E7E2"
+  }
+}
