@@ -125,14 +125,14 @@ function minimax(game: Chess, depth: number, alpha: number, beta: number, maximi
 }
 
 /**
- * Picks Felipe's AI move (Black = 'b', Porcelain White pieces on Rank 7-8)
- * or computes a smart hint for the player (White = 'w', Indigo pieces on Rank 1-2).
+ * Picks the best move for whichever side is to move: Felipe's reply, or a hint for the
+ * player. Either of them can hold White, so the search follows the side on turn.
  */
 export function chooseBestMove(game: Chess, difficulty: 1 | 2 | 3, forPlayerHint = false): Move | null {
   const moves = orderMoves(game.moves({ verbose: true }));
   if (moves.length === 0) return null;
 
-  const maximizingWhite = forPlayerHint ? game.turn() === 'w' : false;
+  const maximizingWhite = game.turn() === 'w';
   const searchDepth = forPlayerHint ? 2 : difficulty;
 
   let bestMoves: Move[] = [];

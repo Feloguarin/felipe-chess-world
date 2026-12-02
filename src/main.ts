@@ -21,21 +21,19 @@ const HOST_Y = 2.0;
 const HOST_SCALE = 0.86;
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
 
-const PIECE_UNICODE: Record<'w' | 'b', Record<PieceSymbol, string>> = {
-  w: { p: '♟', r: '♜', n: '♞', b: '♝', q: '♛', k: '♚' },
-  b: { p: '♙', r: '♖', n: '♘', b: '♗', q: '♕', k: '♔' },
+/** Chess side: 'w' is the porcelain White set and moves first, 'b' is the Indigo set. */
+type Side = 'w' | 'b';
+
+const SIDE_LABEL: Record<Side, string> = { w: 'White', b: 'Indigo' };
+const SIDE_SWATCH: Record<Side, string> = { w: 'white', b: 'indigo' };
+
+const PIECE_UNICODE: Record<Side, Record<PieceSymbol, string>> = {
+  w: { p: '♙', r: '♖', n: '♘', b: '♗', q: '♕', k: '♔' },
+  b: { p: '♟', r: '♜', n: '♞', b: '♝', q: '♛', k: '♚' },
 };
 
-const MESH_KEY_MAP: Record<'w' | 'b', Record<PieceSymbol, string>> = {
+const MESH_KEY_MAP: Record<Side, Record<PieceSymbol, string>> = {
   w: {
-    p: 'Mesh_Pawn_Indigo',
-    r: 'Mesh_Rook_Indigo',
-    n: 'Mesh_Knight_Indigo',
-    b: 'Mesh_Bishop_Indigo',
-    q: 'Mesh_Queen_Indigo',
-    k: 'Mesh_King_Indigo',
-  },
-  b: {
     p: 'Mesh_Pawn_White',
     r: 'Mesh_Rook_White',
     n: 'Mesh_Knight_White',
@@ -43,12 +41,20 @@ const MESH_KEY_MAP: Record<'w' | 'b', Record<PieceSymbol, string>> = {
     q: 'Mesh_Queen_White',
     k: 'Mesh_King_White',
   },
+  b: {
+    p: 'Mesh_Pawn_Indigo',
+    r: 'Mesh_Rook_Indigo',
+    n: 'Mesh_Knight_Indigo',
+    b: 'Mesh_Bishop_Indigo',
+    q: 'Mesh_Queen_Indigo',
+    k: 'Mesh_King_Indigo',
+  },
 };
 
 interface PieceVisual {
   mesh: THREE.Object3D;
   square: Square;
-  color: 'w' | 'b';
+  color: Side;
   type: PieceSymbol;
   baseRotY: number;
 }
@@ -122,6 +128,10 @@ class FelipeChessGame {
 
   private difficulty: 1 | 2 | 3 = 2;
   private aiThinking = false;
+  // The player's set is drawn at random for every game; White always moves first.
+  private playerColor: Side = 'w';
+  private sideOverride: Side | null = null;
+  private gameId = 0;
   private camPresetIdx = 0;
   private camTransition: { pos: THREE.Vector3; target: THREE.Vector3; active: boolean } = {
     pos: CAMERA_PRESETS[0].pos.clone(),
@@ -151,8 +161,8 @@ class FelipeChessGame {
   // HUD elements
   private turnTextEl = document.getElementById('turn-text');
   private turnSwatchEl = document.getElementById('turn-swatch');
-  private capWhiteEl = document.getElementById('cap-white');
-  private capIndigoEl = document.getElementById('cap-indigo');
+  private capPlayerEl = document.getElementById('cap-player');
+  private capHostEl = document.getElementById('cap-host');
   private moveListEl = document.getElementById('move-list');
   private promoModal = document.getElementById('promo-modal');
   private gameoverModal = document.getElementById('gameover-modal');
@@ -170,9 +180,13 @@ class FelipeChessGame {
     this.scene = new THREE.Scene();
 
     this.camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 180);
-    // ?cam=Felipe (or Tactical, Low Melt) opens on that camera preset; ?photo=1 hides the UI
+    // ?cam=Felipe (or Tactical, Low Melt) opens on that camera preset; ?photo=1 hides the UI;
+    // ?side=white or ?side=indigo fixes the player's set instead of drawing it at random
     const query = new URLSearchParams(window.location.search);
     if (query.get('photo')) document.body.classList.add('photo-mode');
+    const sideParam = query.get('side')?.toLowerCase();
+    if (sideParam === 'white') this.sideOverride = 'w';
+    else if (sideParam === 'indigo' || sideParam === 'black') this.sideOverride = 'b';
     const camParam = query.get('cam');
     const startIdx = Math.max(0, CAMERA_PRESETS.findIndex((p) => p.name.toLowerCase() === camParam?.toLowerCase()));
     this.camPresetIdx = startIdx;
@@ -362,40 +376,54 @@ class FelipeChessGame {
       }
     });
 
-    this.syncBoardFromChess();
-    this.updateHUD();
+    this.startNewGame(true);
 
     if (loadingScreen) {
       setTimeout(() => loadingScreen.classList.add('fade-out'), 220);
     }
   }
 
+  private get aiColor(): Side {
+    return this.playerColor === 'w' ? 'b' : 'w';
+  }
+
+  // The player always sits on the camera side and Felipe behind the far rank, so the board
+  // is laid out from the player's point of view: turned half a circle when they play Indigo.
   private squareToWorld(sq: Square): THREE.Vector3 {
-    const colIdx = FILES.indexOf(sq[0] as (typeof FILES)[number]);
-    const rankIdx = parseInt(sq[1], 10) - 1;
+    let colIdx = FILES.indexOf(sq[0] as (typeof FILES)[number]);
+    let rankIdx = parseInt(sq[1], 10) - 1;
+    if (this.playerColor === 'b') {
+      colIdx = 7 - colIdx;
+      rankIdx = 7 - rankIdx;
+    }
     const x = -BOARD_HALF + (colIdx + 0.5) * TILE_SIZE;
     const z = BOARD_HALF - (rankIdx + 0.5) * TILE_SIZE;
     return new THREE.Vector3(x, 0.0, z);
   }
 
   private worldToSquare(point: THREE.Vector3): Square | null {
-    const colIdx = Math.floor((point.x + BOARD_HALF) / TILE_SIZE);
-    const rankIdx = Math.floor((BOARD_HALF - point.z) / TILE_SIZE);
+    let colIdx = Math.floor((point.x + BOARD_HALF) / TILE_SIZE);
+    let rankIdx = Math.floor((BOARD_HALF - point.z) / TILE_SIZE);
     if (colIdx < 0 || colIdx > 7 || rankIdx < 0 || rankIdx > 7) return null;
+    if (this.playerColor === 'b') {
+      colIdx = 7 - colIdx;
+      rankIdx = 7 - rankIdx;
+    }
     return `${FILES[colIdx]}${rankIdx + 1}` as Square;
   }
 
-  private spawnPieceVisual(sq: Square, color: 'w' | 'b', type: PieceSymbol): PieceVisual {
+  private spawnPieceVisual(sq: Square, color: Side, type: PieceSymbol): PieceVisual {
     const protoKey = MESH_KEY_MAP[color][type];
     const proto = this.piecePrototypes.get(protoKey);
     const mesh = proto ? proto.clone(true) : new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 1.0));
     mesh.position.copy(this.squareToWorld(sq));
 
-    let baseRotY = color === 'w' ? 0 : Math.PI;
+    // The player's pieces face away from the camera, Felipe's face the player
+    const mine = color === this.playerColor;
+    let baseRotY = mine ? 0 : Math.PI;
     if (type === 'n') {
-      const colIdx = FILES.indexOf(sq[0] as (typeof FILES)[number]);
-      const inward = colIdx < 4 ? -0.42 : 0.42;
-      baseRotY += color === 'w' ? inward : -inward;
+      const inward = mesh.position.x < 0 ? -0.42 : 0.42;
+      baseRotY += mine ? inward : -inward;
     }
     mesh.rotation.set(0, baseRotY, 0);
     mesh.userData.square = sq;
@@ -452,7 +480,7 @@ class FelipeChessGame {
 
   private selectSquare(sq: Square): void {
     const pv = this.boardPieces.get(sq);
-    if (!pv || pv.color !== 'w' || this.chess.turn() !== 'w' || this.aiThinking || this.chess.isGameOver()) {
+    if (!pv || pv.color !== this.playerColor || this.chess.turn() !== this.playerColor || this.aiThinking || this.chess.isGameOver()) {
       return;
     }
     this.selectedSquare = sq;
@@ -572,19 +600,45 @@ class FelipeChessGame {
           return;
         }
 
-        if (isPlayer && this.chess.turn() === 'b') {
+        if (isPlayer && this.chess.turn() === this.aiColor) {
           this.triggerAiTurn();
         }
       },
     });
   }
 
-  private triggerAiTurn(): void {
+  /** Deals the sets for a fresh game. White opens, so Felipe moves first when he draws it. */
+  private startNewGame(firstGame: boolean): void {
+    this.gameId++;
+    this.playerColor = this.sideOverride ?? (Math.random() < 0.5 ? 'w' : 'b');
+    this.chess.reset();
+    this.aiThinking = false;
+    this.pendingPromotion = null;
+    this.deselect();
+    this.clearHintMarkers();
+    this.lastMoveFromMesh.visible = false;
+    this.lastMoveToMesh.visible = false;
+    this.promoModal?.classList.add('hidden');
+    this.gameoverModal?.classList.add('hidden');
+    this.syncBoardFromChess();
+    this.updateHUD();
+
+    const opener = firstGame ? 'Welcome to my melting chessboard!' : 'Fresh board!';
+    if (this.playerColor === 'w') {
+      this.host?.say(`${opener} You drew White, so you move first. Click a piece to play.`, 'excited', 1.6, 0.16);
+    } else {
+      this.host?.say(`${opener} I drew White this time, so I open. You play Indigo.`, 'excited', 1.6, 0.16);
+      this.triggerAiTurn(firstGame ? 1400 : 900);
+    }
+  }
+
+  private triggerAiTurn(delay = this.difficulty === 3 ? 520 : 420): void {
     this.aiThinking = true;
     this.updateHUD();
-    const delay = this.difficulty === 3 ? 520 : 420;
+    const game = this.gameId;
     setTimeout(() => {
-      if (this.chess.isGameOver() || this.chess.turn() !== 'b') {
+      if (game !== this.gameId) return; // a new game started while Felipe was thinking
+      if (this.chess.isGameOver() || this.chess.turn() !== this.aiColor) {
         this.aiThinking = false;
         this.updateHUD();
         return;
@@ -621,31 +675,30 @@ class FelipeChessGame {
         this.turnTextEl.textContent = 'Match Over';
       } else if (this.aiThinking) {
         this.turnTextEl.textContent = 'Felipe is thinking...';
-        this.turnSwatchEl.className = 'turn-swatch white';
-      } else if (this.chess.turn() === 'w') {
-        this.turnTextEl.textContent = this.chess.inCheck() ? 'Your Move — IN CHECK!' : 'Your Move (Indigo)';
-        this.turnSwatchEl.className = 'turn-swatch indigo';
+        this.turnSwatchEl.className = `turn-swatch ${SIDE_SWATCH[this.aiColor]}`;
+      } else if (this.chess.turn() === this.playerColor) {
+        this.turnTextEl.textContent = this.chess.inCheck()
+          ? 'Your Move — IN CHECK!'
+          : `Your Move (${SIDE_LABEL[this.playerColor]})`;
+        this.turnSwatchEl.className = `turn-swatch ${SIDE_SWATCH[this.playerColor]}`;
       } else {
-        this.turnTextEl.textContent = "Felipe's Turn (White)";
-        this.turnSwatchEl.className = 'turn-swatch white';
+        this.turnTextEl.textContent = `Felipe's Turn (${SIDE_LABEL[this.aiColor]})`;
+        this.turnSwatchEl.className = `turn-swatch ${SIDE_SWATCH[this.aiColor]}`;
       }
     }
 
     // Compute captured pieces from move history
     const history = this.chess.history({ verbose: true });
-    const capWhite: string[] = [];
-    const capIndigo: string[] = [];
+    const capByPlayer: string[] = [];
+    const capByHost: string[] = [];
     for (const m of history) {
       if (m.captured) {
-        if (m.color === 'w') {
-          capWhite.push(PIECE_UNICODE.b[m.captured]);
-        } else {
-          capIndigo.push(PIECE_UNICODE.w[m.captured]);
-        }
+        const glyph = PIECE_UNICODE[m.color === 'w' ? 'b' : 'w'][m.captured];
+        (m.color === this.playerColor ? capByPlayer : capByHost).push(glyph);
       }
     }
-    if (this.capWhiteEl) this.capWhiteEl.textContent = capWhite.join(' ') || '—';
-    if (this.capIndigoEl) this.capIndigoEl.textContent = capIndigo.join(' ') || '—';
+    if (this.capPlayerEl) this.capPlayerEl.textContent = capByPlayer.join(' ') || '—';
+    if (this.capHostEl) this.capHostEl.textContent = capByHost.join(' ') || '—';
 
     if (this.moveListEl) {
       this.moveListEl.innerHTML = '';
@@ -704,7 +757,7 @@ class FelipeChessGame {
     this.canvas.addEventListener('pointerup', (e) => {
       const dist = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
       if (dist > 6) return; // Ignore orbit drags!
-      if (this.aiThinking || this.chess.turn() !== 'w' || this.chess.isGameOver() || this.pendingPromotion) return;
+      if (this.aiThinking || this.chess.turn() !== this.playerColor || this.chess.isGameOver() || this.pendingPromotion) return;
 
       const rect = this.canvas.getBoundingClientRect();
       this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -743,7 +796,7 @@ class FelipeChessGame {
       }
 
       const targetPiece = this.boardPieces.get(clickedSq);
-      if (targetPiece && targetPiece.color === 'w') {
+      if (targetPiece && targetPiece.color === this.playerColor) {
         this.selectSquare(clickedSq);
       } else {
         this.deselect();
@@ -779,7 +832,7 @@ class FelipeChessGame {
 
     // Ask Felipe Hint
     document.getElementById('btn-hint')?.addEventListener('click', () => {
-      if (this.aiThinking || this.chess.turn() !== 'w' || this.chess.isGameOver()) return;
+      if (this.aiThinking || this.chess.turn() !== this.playerColor || this.chess.isGameOver()) return;
       const hint = chooseBestMove(this.chess, 2, true);
       if (!hint) return;
       this.clearHintMarkers();
@@ -795,14 +848,12 @@ class FelipeChessGame {
 
     // Undo Move
     document.getElementById('btn-undo')?.addEventListener('click', () => {
-      if (this.aiThinking || this.chess.history().length === 0) return;
-      // Undo AI + Player move so it returns to player's turn
-      if (this.chess.turn() === 'w' && this.chess.history().length >= 2) {
-        this.chess.undo();
-        this.chess.undo();
-      } else {
-        this.chess.undo();
-      }
+      if (this.aiThinking) return;
+      // Always hand the move back to the player: take back Felipe's reply and their own move,
+      // or just their own move if it ended the game. Felipe's opening move as White stays.
+      const plies = this.chess.turn() === this.playerColor ? 2 : 1;
+      if (this.chess.history().length < plies) return;
+      for (let i = 0; i < plies; i++) this.chess.undo();
       this.deselect();
       this.clearHintMarkers();
       this.lastMoveFromMesh.visible = false;
@@ -821,20 +872,7 @@ class FelipeChessGame {
     });
 
     // Reset / Play Again
-    const resetGame = () => {
-      this.chess.reset();
-      this.aiThinking = false;
-      this.pendingPromotion = null;
-      this.deselect();
-      this.clearHintMarkers();
-      this.lastMoveFromMesh.visible = false;
-      this.lastMoveToMesh.visible = false;
-      this.promoModal?.classList.add('hidden');
-      this.gameoverModal?.classList.add('hidden');
-      this.syncBoardFromChess();
-      this.updateHUD();
-      this.host?.say('Fresh board! Make your opening move!', 'excited', 1.5, 0.16);
-    };
+    const resetGame = () => this.startNewGame(false);
     document.getElementById('btn-reset')?.addEventListener('click', resetGame);
     document.getElementById('btn-play-again')?.addEventListener('click', resetGame);
 
@@ -898,7 +936,7 @@ class FelipeChessGame {
       const isTweening = this.activeTweens.some((t) => t.piece === pv);
       if (isTweening) continue;
       const isSelected = sq === this.selectedSquare;
-      const isHovered = sq === this.hoveredSquare && pv.color === 'w' && this.chess.turn() === 'w';
+      const isHovered = sq === this.hoveredSquare && pv.color === this.playerColor && this.chess.turn() === this.playerColor;
       const targetY = isSelected ? 0.24 + Math.sin(elapsed * 5.0) * 0.04 : isHovered ? 0.11 : 0.0;
       pv.mesh.position.y = THREE.MathUtils.lerp(pv.mesh.position.y, targetY, Math.min(1, dt * 12));
     }

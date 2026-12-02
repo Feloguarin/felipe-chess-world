@@ -29,7 +29,7 @@ blender --background assets/blender/felipe_world.blend --python tools/blender/bu
 
 Open `/studio.html` on the dev server to compare the model side by side with the reference (`docs/reference/felipe-reference.png`). Useful options: `?view=orbit&yaw=30&pitch=10`, `?overlay=0.5`, `?zoom=845,560,2`, and `?style=toon` for a flat ink version that makes proportion checks easy.
 
-In the game, `?cam=Felipe` starts on the close-up camera and `?photo=1` hides the UI for screenshots.
+In the game, `?cam=Felipe` starts on the close-up camera and `?photo=1` hides the UI for screenshots. Each game deals the player White or Indigo at random (White moves first); `?side=white` or `?side=indigo` fixes it.
 
 ## Run Locally
 
